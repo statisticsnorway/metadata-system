@@ -20,7 +20,7 @@ services:
       retries: 20
 
   fake-gcs:
-    image: fsouza/fake-gcs-server:1.53.1
+    image: fsouza/fake-gcs-server:1.56.1
     command:
       - -scheme
       - http
