@@ -25,9 +25,30 @@ jobs:
       actions: read
     env:
       GRYPE_VERSION: v0.114.0
+      # Must match the linux_amd64 archive for GRYPE_VERSION.
+      GRYPE_LINUX_AMD64_SHA256: edda0968d8827daab01d32b3cd7de192ae0915005e7bbfcfef9e68e79bc43343
       RISK_THRESHOLD: "1.0"
       SEVERITIES: "High,Critical"
     steps:
+      - name: Install verified Grype and jq
+        run: |
+          set -euo pipefail
+          archive="grype_${GRYPE_VERSION#v}_linux_amd64.tar.gz"
+          download="${RUNNER_TEMP}/${archive}"
+          extract_dir="${RUNNER_TEMP}/grype"
+
+          curl --fail --silent --show-error --location \
+            --proto '=https' --tlsv1.2 \
+            "https://github.com/anchore/grype/releases/download/${GRYPE_VERSION}/${archive}" \
+            --output "${download}"
+          echo "${GRYPE_LINUX_AMD64_SHA256}  ${download}" | sha256sum --check --strict
+          mkdir -p "${extract_dir}"
+          tar -xzf "${download}" -C "${extract_dir}"
+          sudo install -m 0755 "${extract_dir}/grype" /usr/local/bin/grype
+
+          sudo apt-get update
+          sudo apt-get install -y jq
+
       - name: Checkout repository
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
