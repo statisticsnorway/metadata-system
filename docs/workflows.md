@@ -42,4 +42,4 @@ git tag -fa v1 -m "Update v1"
 git push origin v1 -force-with-lease
 ```
 
-For a later release, repeat the process with v1.1.0 or another version tag.
+For a later release, repeat the process with v1.0.1 or another version tag.
