@@ -39,7 +39,7 @@ git tag -a v1.0.0 -m "Release v1.0.0"
 git push origin v1.0.0
 
 git tag -fa v1 -m "Update v1"
-git push origin v1 --force
+git push origin v1 -force-with-lease
 ```
 
 For a later release, repeat the process with v1.1.0 or another version tag.
