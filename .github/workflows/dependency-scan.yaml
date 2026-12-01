@@ -24,6 +24,7 @@ jobs:
       packages: read
       actions: read
     env:
+      GRYPE_VERSION: v0.114.0
       RISK_THRESHOLD: "1.0"
       SEVERITIES: "High,Critical"
     steps:
@@ -50,15 +51,6 @@ jobs:
           image: ${{ inputs.image }}
           fail-build: false
           severity-cutoff: high
-
-      - name: Install Grype + jq
-        env:
-          GRYPE_VERSION: v0.114.0
-        run: |
-          curl -sSfL "https://raw.githubusercontent.com/anchore/grype/${GRYPE_VERSION}/install.sh" \
-            | sh -s -- -b /usr/local/bin "${GRYPE_VERSION}"
-          sudo apt-get update
-          sudo apt-get install -y jq
 
       - name: Run Grype report script
         uses: statisticsnorway/metadata-system/.github/actions/grype-report@0030f4b35edda42ef311c9d7a6a88d885176df6e

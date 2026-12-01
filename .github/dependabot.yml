@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directories:
+      - "/"
+      - "/.github/actions/*"
+    schedule:
+      interval: "weekly"
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: "docker-compose"
+    directory: "/local-dev"
+    schedule:
+      interval: "weekly"
+    groups:
+      docker-compose:
+        patterns: ["*"]
