@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directories:
+      - "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 99
+    groups:
+      github-action-dependencies:
+        patterns: 
+            - "*"
+  - package-ecosystem: "docker-compose"
+    directory: "/local-dev"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
