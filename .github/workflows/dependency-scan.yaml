@@ -24,9 +24,31 @@ jobs:
       packages: read
       actions: read
     env:
+      GRYPE_VERSION: v0.114.0
+      # Must match the linux_amd64 archive for GRYPE_VERSION.
+      GRYPE_LINUX_AMD64_SHA256: edda0968d8827daab01d32b3cd7de192ae0915005e7bbfcfef9e68e79bc43343
       RISK_THRESHOLD: "1.0"
       SEVERITIES: "High,Critical"
     steps:
+      - name: Install verified Grype and jq
+        run: |
+          set -euo pipefail
+          archive="grype_${GRYPE_VERSION#v}_linux_amd64.tar.gz"
+          download="${RUNNER_TEMP}/${archive}"
+          extract_dir="${RUNNER_TEMP}/grype"
+
+          curl --fail --silent --show-error --location \
+            --proto '=https' --tlsv1.2 \
+            "https://github.com/anchore/grype/releases/download/${GRYPE_VERSION}/${archive}" \
+            --output "${download}"
+          echo "${GRYPE_LINUX_AMD64_SHA256}  ${download}" | sha256sum --check --strict
+          mkdir -p "${extract_dir}"
+          tar -xzf "${download}" -C "${extract_dir}"
+          sudo install -m 0755 "${extract_dir}/grype" /usr/local/bin/grype
+
+          sudo apt-get update
+          sudo apt-get install -y jq
+
       - name: Checkout repository
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -50,15 +72,6 @@ jobs:
           image: ${{ inputs.image }}
           fail-build: false
           severity-cutoff: high
-
-      - name: Install Grype + jq
-        env:
-          GRYPE_VERSION: v0.114.0
-        run: |
-          curl -sSfL "https://raw.githubusercontent.com/anchore/grype/${GRYPE_VERSION}/install.sh" \
-            | sh -s -- -b /usr/local/bin "${GRYPE_VERSION}"
-          sudo apt-get update
-          sudo apt-get install -y jq
 
       - name: Run Grype report script
         uses: statisticsnorway/metadata-system/.github/actions/grype-report@0030f4b35edda42ef311c9d7a6a88d885176df6e

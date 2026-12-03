@@ -15,10 +15,6 @@ install-tools: ## Install the dev tools with uv
 	@uv tool install mkdocs --with mkdocs-techdocs-core --with mkdocs-include-markdown-plugin
 	@uv tool update-shell
 
-.PHONY: update-readme
-update-readme:  ## Update the README.md file
-	@./bin/update_readme.py
-
 .PHONY: collect-adrs
 collect-adrs: ## Copy the ADRs of the sibling repos into docs/adr/ and refresh their nav
 	@./bin/collect_adrs.py
