@@ -12,7 +12,6 @@ The Metadata System is composed of a collection of libraries and services:
 * [dapla-toolbelt-metadata](https://github.com/statisticsnorway/dapla-toolbelt-metadata)
 * [klass](https://github.com/statisticsnorway/klass)
 * [vardef](https://github.com/statisticsnorway/vardef)
-* [metadata-api-gateway](https://github.com/statisticsnorway/metadata-api-gateway)
 * [dapla-metadata-iac](https://github.com/statisticsnorway/dapla-metadata-iac)
 * [ssb-dataportal](https://github.com/statisticsnorway/ssb-dataportal)
 * [datadoc-service](https://github.com/statisticsnorway/datadoc-service)
