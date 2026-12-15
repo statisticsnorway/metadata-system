@@ -22,8 +22,6 @@ jobs:
         with:
           python-version: 3.x
 
-      - run: pip install pyyaml
-
       - name: Regenerate reports
         env:
           GITHUB_TOKEN: ${{ secrets.REPORTS_TOKEN }}

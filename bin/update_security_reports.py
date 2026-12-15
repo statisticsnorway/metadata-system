@@ -23,8 +23,6 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-import yaml
-
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 ORG = "statisticsnorway"
@@ -252,52 +250,30 @@ def sonarcloud(repos):
     )
 
 
-def backstage_rows(repo, text):
-    rows = []
-    for entity in yaml.safe_load_all(text):
-        if not entity:
-            continue
-        spec = entity.get("spec", {})
-        owner = spec.get("owner", NA)
-        system = spec.get("system")
-        if system and system != "metadata":
-            owner = f"{owner} (system: {system})"
-        rows.append(
-            (
-                repo,
-                entity["kind"],
-                entity["metadata"]["name"],
-                spec.get("type", NA),
-                spec.get("lifecycle", NA),
-                owner,
-            )
-        )
-    return rows
-
-
 def backstage(repos):
-    sources = {"metadata-system": (ROOT / "backstage.yaml").read_text()}
-    for repo in repos:
-        text = github_file(repo, "backstage.yaml")
-        if text is not None:
-            sources[repo] = text
-    missing = [r for r in repos if r not in sources]
-    rows = [row for repo, text in sources.items() for row in backstage_rows(repo, text)]
+    rows = []
+    for repo in ["metadata-system", *repos]:
+        if repo == "metadata-system":
+            registered = (ROOT / "backstage.yaml").exists()
+        else:
+            registered = github_file(repo, "backstage.yaml") is not None
+        link = (
+            f"[backstage.yaml](https://github.com/{ORG}/{repo}/blob/HEAD/backstage.yaml)"
+            if registered
+            else NA
+        )
+        rows.append((repo, "Yes" if registered else "No", link))
     intro = (
-        "Entities documented in Backstage, read from each repository's "
-        "`backstage.yaml`. The live view is the "
+        "Which repositories are registered in Backstage, based on a "
+        "`backstage.yaml` in the repository root. The live view is the "
         "[Backstage catalogue](https://backstage.intern.ssb.no/?filters%5Bkind%5D=component"
         "&filters%5Buser%5D=owned&limit=20) (requires login)."
     )
-    text = header("Backstage catalogue", intro, "repositories.md") + table(
-        ("Repository", "Kind", "Entity", "Type", "Lifecycle", "Owner"), rows
+    write(
+        "backstage.md",
+        header("Backstage registration", intro, "repositories.md")
+        + table(("Repository", "Registered", "Descriptor"), rows),
     )
-    if missing:
-        text += "\n\n## Gaps\n\n" + "\n".join(
-            f"- `{r}` has no `backstage.yaml` and is not documented in Backstage."
-            for r in missing
-        )
-    write("backstage.md", text)
 
 
 def main():
