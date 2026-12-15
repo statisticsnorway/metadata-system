@@ -4,6 +4,12 @@ extra_css:
 nav:
   - Home: "index.md"
   - Repositories: "repositories.md"
+  - Backstage: "backstage.md"
+  - Security:
+      - Vulnerability scanning and alerting: "security/vulnerability-handling.md"
+      - Code scanning alerts: "security/code-scanning.md"
+      - Dependabot alerts: "security/dependabot.md"
+      - SonarCloud: "security/sonarcloud.md"
   - Shared standards:
       - Kotlin: "standards/kotlin.md"
       - Python: "standards/python.md"

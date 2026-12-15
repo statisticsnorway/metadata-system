@@ -19,6 +19,10 @@ install-tools: ## Install the dev tools with uv
 collect-adrs: ## Copy the ADRs of the sibling repos into docs/adr/ and refresh their nav
 	@./bin/collect_adrs.py
 
+.PHONY: update-security-reports
+update-security-reports: ## Regenerate the security and Backstage report pages from live APIs
+	@./bin/update_security_reports.py
+
 .PHONY: doctor
 doctor: ## Ensure that local tools and environment settings are configured correctly
 	@./bin/doctor.py

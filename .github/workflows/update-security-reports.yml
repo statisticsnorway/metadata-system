@@ -1,0 +1,44 @@
+name: Update security reports
+
+# Needs a repository secret REPORTS_TOKEN: a token with read access to code scanning
+# and Dependabot alerts (security_events) in the metadata repositories.
+# The default GITHUB_TOKEN cannot read other repositories.
+
+on:
+  schedule:
+    - cron: "0 5 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: 3.x
+
+      - run: pip install pyyaml
+
+      - name: Regenerate reports
+        env:
+          GITHUB_TOKEN: ${{ secrets.REPORTS_TOKEN }}
+        run: python3 bin/update_security_reports.py
+
+      - name: Open pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: automation/security-reports
+          commit-message: "docs: update security reports"
+          title: "docs: update security reports"
+          body: "Automated refresh of the code scanning, Dependabot, SonarCloud and Backstage pages."
+          add-paths: |
+            docs/security/code-scanning.md
+            docs/security/dependabot.md
+            docs/security/sonarcloud.md
+            docs/backstage.md
