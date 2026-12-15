@@ -2,7 +2,6 @@ name: Update security reports
 
 # Needs a repository secret REPORTS_TOKEN: a token with read access to code scanning
 # and Dependabot alerts (security_events) in the metadata repositories.
-# The default GITHUB_TOKEN cannot read other repositories.
 
 on:
   schedule:
